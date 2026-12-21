@@ -42,7 +42,7 @@ property :parameters, Hash, default: {
 default_action :install
 
 action :install do
-  include_recipe 'yum-epel' if platform_family?('rhel', 'fedora')
+  yum_epel 'default' if platform_family?('rhel', 'fedora')
 
   unless Array(new_resource.repo_action).all? { |action| action == :nothing }
     varnish_repo 'configure' do

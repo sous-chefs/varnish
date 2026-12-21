@@ -19,4 +19,4 @@ supports 'rocky', '>= 8.0'
 supports 'ubuntu', '>= 22.04'
 
 depends 'yum', '>= 7.2'
-depends 'yum-epel'
+depends 'yum-epel', '>= 6.0'

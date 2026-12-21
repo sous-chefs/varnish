@@ -37,6 +37,14 @@ describe 'varnish' do
 
     it { is_expected.to_not configure_varnish_repo('configure') }
     it { is_expected.to install_package('varnish') }
+    it { is_expected.to_not create_yum_epel('default') }
+
+    context 'on AlmaLinux' do
+      platform 'almalinux', '8'
+
+      it { is_expected.to create_yum_epel('default') }
+      it { is_expected.to install_package('varnish') }
+    end
   end
 
   context 'with remove action' do
