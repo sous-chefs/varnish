@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [6.0.1](https://github.com/sous-chefs/varnish/compare/v6.0.0...v6.0.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* configure EPEL using the yum-epel 6 resource ([bdab06e](https://github.com/sous-chefs/varnish/commit/bdab06eb3e55466ec459b53bcd85eab761f1d886))
+
 ## [6.0.0](https://github.com/sous-chefs/varnish/compare/v5.0.22...v6.0.0) (2026-05-07)
 
 
