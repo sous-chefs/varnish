@@ -33,6 +33,7 @@ property :admin_listen_bindings, Array, default: []
 property :storage, String, default: 'file', equal_to: %w(file malloc)
 property :malloc_percent, [Integer, nil], default: 33
 property :malloc_size, [String, nil]
+property :service_umask, String, regex: /\A0?[0-7]{3}\z/
 property :parameters, Hash, default: {
   'thread_pools' => '4',
   'thread_pool_min' => '5',
@@ -65,6 +66,7 @@ action :install do
     storage new_resource.storage
     malloc_percent new_resource.malloc_percent
     malloc_size new_resource.malloc_size
+    service_umask new_resource.service_umask if new_resource.service_umask
     parameters new_resource.parameters
     action new_resource.config_action
   end

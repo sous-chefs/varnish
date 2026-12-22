@@ -20,6 +20,7 @@ describe 'varnish_config' do
     it { is_expected.to create_template('/etc/varnish/varnish.params') }
     it { is_expected.to create_cookbook_file('/usr/share/varnish/reload-vcl') }
     it { is_expected.to render_file('/etc/systemd/system/varnish.service').with_content('-T ${VARNISH_ADMIN_LISTEN_ADDRESS}:${VARNISH_ADMIN_LISTEN_PORT}') }
+    it { is_expected.not_to render_file('/etc/systemd/system/varnish.service').with_content(/^UMask=/) }
   end
 
   context 'multiple management listeners' do
@@ -53,6 +54,46 @@ describe 'varnish_config' do
 
     it 'rejects the binding before rendering the unit' do
       expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed, /must contain host/)
+    end
+  end
+
+  context 'with a custom service mask' do
+    recipe do
+      varnish_config 'default' do
+        service_umask '0027'
+      end
+    end
+
+    it { is_expected.to render_file('/etc/systemd/system/varnish.service').with_content(/^UMask=0027$/) }
+  end
+
+  context 'with an invalid service mask' do
+    recipe do
+      varnish_config 'default' do
+        service_umask '0088'
+      end
+    end
+
+    it 'rejects non-octal digits' do
+      expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed, /service_umask/)
+    end
+  end
+
+  context 'with custom daemon parameters' do
+    recipe do
+      varnish_config 'default' do
+        parameters({ 'thread_pool_min' => '100', 'thread_pool_max' => '5000' })
+      end
+    end
+
+    it 'queues the same delayed restart as a unit change' do
+      expect(chef_run.template('/etc/varnish/varnish.params')).to notify('service[varnish]').to(:restart).delayed
+      expect(chef_run.template('/etc/systemd/system/varnish.service')).to notify('service[varnish]').to(:restart).delayed
+    end
+
+    it 'replaces the defaults with one -p option per parameter' do
+      is_expected.to render_file('/etc/varnish/varnish.params')
+        .with_content(/^DAEMON_OPTS="-p thread_pool_min=100 -p thread_pool_max=5000 *"$/)
     end
   end
 

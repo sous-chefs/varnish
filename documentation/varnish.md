@@ -38,6 +38,7 @@ Installs, configures, and manages the primary Varnish Cache stack.
 | `storage` | String | `'file'` | Storage backend, `file` or `malloc`. |
 | `malloc_percent` | Integer, nil | `33` | Percentage of memory for malloc storage when `malloc_size` is unset. |
 | `malloc_size` | String, nil | `nil` | Explicit malloc storage size. |
+| `service_umask` | String | systemd default | Optional octal file creation mask for the Varnish service, for example `'0027'`. |
 | `parameters` | Hash | thread pool defaults | Varnish daemon parameters passed with `-p`. |
 
 ## Examples
