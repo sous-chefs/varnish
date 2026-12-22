@@ -29,6 +29,7 @@ property :vcl_variables, Hash, default: lazy {
 }
 property :listen_address, String, default: '0.0.0.0'
 property :listen_port, Integer, default: 6081
+property :admin_listen_bindings, Array, default: []
 property :storage, String, default: 'file', equal_to: %w(file malloc)
 property :malloc_percent, [Integer, nil], default: 33
 property :malloc_size, [String, nil]
@@ -60,6 +61,7 @@ action :install do
     major_version new_resource.major_version
     listen_address new_resource.listen_address
     listen_port new_resource.listen_port
+    admin_listen_bindings new_resource.admin_listen_bindings
     storage new_resource.storage
     malloc_percent new_resource.malloc_percent
     malloc_size new_resource.malloc_size

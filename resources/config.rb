@@ -15,7 +15,7 @@ property :max_open_files, Integer, default: 131_072
 property :max_locked_memory, Integer, default: 82_000
 property :instance_name, String, default: lazy { VarnishCookbook::Helpers.hostname }
 property :major_version, Float,
-          equal_to: [3.0, 4.0, 4.1, 5, 5.0, 5.1, 5.2, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 7.0],
+          equal_to: [3.0, 4.0, 4.1, 5, 5.0, 5.1, 5.2, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 7.0, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7],
           default: lazy { VarnishCookbook::Helpers.installed_major_version }
 
 # Daemon options
@@ -24,6 +24,16 @@ property :listen_port, Integer, default: 6081
 property :secondary_listen_address, [String, nil]
 property :secondary_listen_port, [Integer, nil]
 property :path_to_vcl, String, default: '/etc/varnish/default.vcl'
+property :admin_listen_bindings, Array, default: [], callbacks: {
+  'must contain host:port or [IPv6]:port bindings' => lambda do |bindings|
+    bindings.all? do |binding|
+      next false unless binding.is_a?(String)
+
+      match = /\A(?:[a-zA-Z0-9_.-]+|\[[a-fA-F0-9.]*:[a-fA-F0-9:.]+\]):([0-9]{1,5})\z/.match(binding)
+      match && match[1].to_i.between?(1, 65_535)
+    end
+  end,
+}
 property :admin_listen_address, String, default: '127.0.0.1'
 property :admin_listen_port, Integer, default: 6082
 property :user, String,
@@ -56,6 +66,10 @@ default_action :configure
 
 action :configure do
   extend VarnishCookbook::Helpers
+  if new_resource.admin_listen_bindings.length > 1 && VarnishCookbook::Helpers.installed_major_version < 7.1
+    raise Chef::Exceptions::ValidationFailed, 'Multiple admin listeners require Varnish 7.1 or later'
+  end
+
   systemd_daemon_reload
 
   malloc_default = percent_of_total_mem(node['memory']['total'], new_resource.malloc_percent)

@@ -25,6 +25,7 @@ Configures the Varnish service through the systemd unit and `/etc/varnish/varnis
 | `secondary_listen_address` | String                  | `nil`                               |
 | `secondary_listen_port`    | Integer                 | `nil`                               |
 | `admin_listen_address`     | String                  | `'127.0.0.1'`                       |
+| `admin_listen_bindings` | Array | `[]` |
 | `admin_listen_port`        | Integer                 | `6082`                              |
 | `storage`                  | `'malloc'` or `'file'`  | `'file'`                            |
 | `file_storage_path`        | String                  | `'/var/lib/varnish/%s_storage.bin'` |
@@ -46,6 +47,17 @@ You can also send a hash to `parameters` which will add additional parameters to
 ```
 
 ## Examples
+
+A non-empty list replaces the single admin address and port in the systemd unit.
+Multiple listeners require Varnish 7.1 or later.
+The bundled reload script uses the first listener.
+Use trusted interfaces only. Keep IPv6 addresses in brackets.
+
+```ruby
+varnish_config 'default' do
+  admin_listen_bindings ['127.0.0.1:6082', '[::1]:6083']
+end
+```
 
 ```ruby
 varnish_config 'default' do

@@ -19,7 +19,41 @@ describe 'varnish_config' do
 
     it { is_expected.to create_template('/etc/varnish/varnish.params') }
     it { is_expected.to create_cookbook_file('/usr/share/varnish/reload-vcl') }
-    it { is_expected.to create_template('/etc/systemd/system/varnish.service') }
+    it { is_expected.to render_file('/etc/systemd/system/varnish.service').with_content('-T ${VARNISH_ADMIN_LISTEN_ADDRESS}:${VARNISH_ADMIN_LISTEN_PORT}') }
+  end
+
+  context 'multiple management listeners' do
+    recipe do
+      varnish_config 'default' do
+        admin_listen_bindings ['127.0.0.1:6082', '[::1]:6083']
+      end
+    end
+
+    it 'rejects multiple listeners on older installations' do
+      stub_resources(7.0)
+      expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed, /require Varnish 7.1/)
+    end
+
+    it 'replaces the single management argument' do
+      stub_resources(7.1)
+      expect(chef_run).to render_file('/etc/systemd/system/varnish.service').with_content { |unit|
+        expect(unit).to include('Environment=VARNISH_ADMIN_RELOAD_BINDING=127.0.0.1:6082')
+        expect(unit.scan(/-T (\S+)/).flatten).to eq ['127.0.0.1:6082', '[::1]:6083']
+      }
+    end
+  end
+
+  context 'invalid management port' do
+    recipe do
+      varnish_config 'default' do
+        major_version 6.0
+        admin_listen_bindings ['localhost:65536']
+      end
+    end
+
+    it 'rejects the binding before rendering the unit' do
+      expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed, /must contain host/)
+    end
   end
 
   context 'unconfigure action' do
