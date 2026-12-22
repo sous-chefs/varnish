@@ -37,6 +37,24 @@ describe 'varnish_log' do
     it { is_expected.to start_service('varnishncsa') }
   end
 
+  context 'with Varnish 7.x' do
+    recipe do
+      varnish_log 'default' do
+        major_version 7.1
+      end
+
+      varnish_log 'default_ncsa' do
+        log_format 'varnishncsa'
+      end
+    end
+
+    it 'configures explicit 7.1 and detected 7.7 loggers' do
+      stub_resources(7.7)
+      expect(chef_run).to create_template('init_varnishlog')
+      expect(chef_run).to render_file('/etc/systemd/system/varnishncsa.service').with_content(' -F ')
+    end
+  end
+
   context 'unconfigure action' do
     recipe do
       varnish_log 'default' do
