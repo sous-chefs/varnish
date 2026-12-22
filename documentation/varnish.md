@@ -21,7 +21,7 @@ Installs, configures, and manages the primary Varnish Cache stack.
 | `package_name` | String | `'varnish'` | Package name. |
 | `package_version` | String, nil | `nil` | Optional package version. |
 | `service_action` | Symbol, Array | `[:enable, :start]` | Action passed to the Varnish service. |
-| `service_name` | String | `'varnish'` | Service name. |
+| `service_name` | String | `'varnish'` | Varnish unit name for service actions, configuration, VCL reloads and log ordering. |
 | `config_action` | Symbol, Array | `:configure` | Action passed to `varnish_config`. |
 | `vcl_action` | Symbol, Array | `:configure` | Action passed to `vcl_template`. |
 | `log_action` | Symbol, Array | `:configure` | Action passed to the `varnishlog` resource. |
@@ -40,6 +40,10 @@ Installs, configures, and manages the primary Varnish Cache stack.
 | `malloc_size` | String, nil | `nil` | Explicit malloc storage size. |
 | `service_umask` | String | systemd default | Optional octal file creation mask for the Varnish service, for example `'0027'`. |
 | `parameters` | Hash | thread pool defaults | Varnish daemon parameters passed with `-p`. |
+
+The `:remove` action stops and disables the named service before removing
+its unit and VCL. It suppresses reloads and restarts during this cleanup.
+Changing the name does not remove or stop an existing unit under another name.
 
 ## Examples
 

@@ -15,6 +15,9 @@ Configures the Varnish service through the systemd unit and `/etc/varnish/varnis
 
 | Name | Type | Default |
 | --- | --- | --- |
+| `service_name` | String | `'varnish'` |
+| `conf_path` | String | `/etc/systemd/system/<service_name>.service` |
+| `notify_service` | Boolean | `true` |
 | `conf_source`              | String                  | `default_systemd.erb`               |
 | `max_open_files`           | Integer                 | `131_072`                           |
 | `max_locked_memory`        | Integer                 | `82_000`                            |
@@ -36,6 +39,10 @@ Configures the Varnish service through the systemd unit and `/etc/varnish/varnis
 | `malloc_size`              | String                  | `nil`                               |
 | `path_to_secret`           | String                  | `'/etc/varnish/secret'`             |
 | `reload_cmd`               | String                  | version/platform default            |
+
+Use `service_name` with or without the `.service` suffix. An explicit
+`conf_path` overrides the unit location. Set `notify_service false` to
+suppress restarts when managing a stopped service.
 
 Set `service_umask` to three octal digits with an optional leading zero to
 set `UMask=` in the systemd unit. Omit it to inherit the systemd default.

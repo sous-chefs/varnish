@@ -15,6 +15,8 @@ Create vcl file at `/etc/varnish/default.vcl` using the file at `files/default/d
 
 | Name          | Type            | Default                              | Description                                                                                                                                      |
 | ------------- | --------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `service_name` | String | `'varnish'` | Service to reload when the VCL changes. |
+| `notify_service` | Boolean | `true` | Queue a reload on creation, update or removal. |
 | `vcl_name`    | String          | resource name                        | This will be the file name in the varnish vcl directory if not overridden by `vcl_path`                                                          |
 | `source`      | String          | `::File.basename(vcl_name)"`         | Same behavior as the `cookbook_file` resource                                                                                                    |
 | `cookbook`    | String          | `nil`                                | By default it uses the cookbook the resource is in                                                                                               |

@@ -109,4 +109,76 @@ describe 'varnish_config' do
     it { is_expected.to delete_file('/usr/share/varnish/reload-vcl') }
     it { is_expected.to delete_file('/etc/systemd/system/varnish.service') }
   end
+
+  context 'with a distro Varnish 7 reload command' do
+    before do
+      allow(::File).to receive(:executable?).and_call_original
+      allow(::File).to receive(:executable?).with('/usr/share/varnish/varnishreload').and_return(true)
+    end
+
+    recipe do
+      varnish_config 'default' do
+        major_version 7.1
+        service_name 'edge'
+        instance_name 'cache'
+      end
+    end
+
+    it 'uses the packaged reload script for the named unit' do
+      is_expected.to render_file('/etc/systemd/system/edge.service').with_content('ExecReload=/usr/share/varnish/varnishreload -n cache')
+    end
+  end
+
+  context 'with a named service' do
+    recipe do
+      varnish_config 'default' do
+        service_name 'edge.service'
+      end
+    end
+
+    it 'restarts the named service when either template changes' do
+      %w(/etc/systemd/system/edge.service /etc/varnish/varnish.params).each do |path|
+        expect(chef_run.template(path)).to notify('service[edge.service]').to(:restart).delayed
+      end
+    end
+  end
+
+  context 'with a path as the service name' do
+    recipe do
+      varnish_config 'default' do
+        service_name 'units/edge'
+      end
+    end
+
+    it 'requires a unit name' do
+      expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed, /service_name/)
+    end
+  end
+
+  context 'with a custom unit location' do
+    recipe do
+      varnish_config 'default' do
+        service_name 'edge'
+        conf_path '/opt/units/edge.service'
+      end
+    end
+
+    it { is_expected.to create_template('/opt/units/edge.service') }
+  end
+
+  context 'when removing a stopped service' do
+    recipe do
+      varnish_config 'default' do
+        service_name 'edge'
+        notify_service false
+        action :unconfigure
+      end
+    end
+
+    it { is_expected.to delete_file('/etc/systemd/system/edge.service') }
+
+    it 'does not restart a removed unit' do
+      expect(chef_run.file('/etc/varnish/varnish.params')).not_to notify('service[edge]')
+    end
+  end
 end

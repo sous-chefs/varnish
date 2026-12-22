@@ -1,6 +1,6 @@
 [Unit]
 Description=Varnish Cache HTTP accelerator NCSA logging daemon
-After=varnish.service
+After=<%= VarnishCookbook::Helpers.service_unit_name(@config.service_name) %>
 
 [Service]
 Type=forking

@@ -3,6 +3,7 @@
 provides :varnish_log
 unified_mode true
 
+property :service_name, String, default: 'varnish', regex: VarnishCookbook::Helpers.service_name_pattern
 property :file_name, String, default: lazy { "/var/log/varnish/#{log_format}.log" }
 property :pid, String, default: lazy { "/var/run/#{log_format}.pid" }
 property :log_format, String, default: 'varnishlog', equal_to: %w(varnishlog varnishncsa)
@@ -11,7 +12,7 @@ property :logrotate_path, String, default: '/etc/logrotate.d'
 property :instance_name, String, default: lazy { VarnishCookbook::Helpers.hostname }
 
 property :major_version, Float,
-  equal_to: [3.0, 4.0, 4.1, 5, 5.0, 5.1, 5.2, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 7.0],
+  equal_to: VarnishCookbook::Helpers.supported_versions,
   default: lazy { VarnishCookbook::Helpers.installed_major_version }
 
 property :ncsa_format_string, [String, nil], default: lazy {

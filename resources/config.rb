@@ -3,9 +3,11 @@
 provides :varnish_config
 unified_mode true
 
+property :service_name, String, default: 'varnish', regex: VarnishCookbook::Helpers.service_name_pattern
+property :notify_service, [true, false], default: true
 property :conf_source, String, default: 'default_systemd.erb'
 property :conf_cookbook, String, default: 'varnish'
-property :conf_path, String, default: '/etc/systemd/system/varnish.service'
+property :conf_path, String, default: lazy { "/etc/systemd/system/#{VarnishCookbook::Helpers.service_unit_name(service_name)}" }
 
 # Service config options
 property :start_on_boot, [true, false],
@@ -15,7 +17,7 @@ property :max_open_files, Integer, default: 131_072
 property :max_locked_memory, Integer, default: 82_000
 property :instance_name, String, default: lazy { VarnishCookbook::Helpers.hostname }
 property :major_version, Float,
-          equal_to: [3.0, 4.0, 4.1, 5, 5.0, 5.1, 5.2, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 7.0, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7],
+          equal_to: VarnishCookbook::Helpers.supported_versions,
           default: lazy { VarnishCookbook::Helpers.installed_major_version }
 
 # Daemon options
@@ -76,7 +78,7 @@ action :configure do
   malloc_default = percent_of_total_mem(node['memory']['total'], new_resource.malloc_percent)
   reload_command = new_resource.reload_cmd || default_reload_cmd(new_resource.major_version)
 
-  service 'varnish' do
+  service new_resource.service_name do
     supports restart: true, reload: true if new_resource.major_version < 5
 
     # https://github.com/varnishcache/varnish-cache/issues/2316
@@ -94,7 +96,7 @@ action :configure do
       reload_cmd: reload_command
     )
     cookbook 'varnish'
-    notifies :restart, 'service[varnish]', :delayed
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed if new_resource.notify_service
   end
 
   # The reload-vcl script doesn't support the -j option in 4.1 and breaks reload on ubuntu.
@@ -126,7 +128,7 @@ action :configure do
       config: new_resource,
       reload_cmd: reload_command
     )
-    notifies :restart, 'service[varnish]', :delayed
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed if new_resource.notify_service
     notifies :run, 'execute[systemctl-daemon-reload]', :immediately
   end
 end
@@ -135,13 +137,13 @@ action :unconfigure do
   extend VarnishCookbook::Helpers
   systemd_daemon_reload
 
-  service 'varnish' do
+  service new_resource.service_name do
     action :nothing
   end
 
   file '/etc/varnish/varnish.params' do
     action :delete
-    notifies :restart, 'service[varnish]', :delayed
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed if new_resource.notify_service
   end
 
   file '/usr/share/varnish/reload-vcl' do

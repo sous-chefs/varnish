@@ -9,7 +9,7 @@ property :package_action, [Symbol, Array], default: :install
 property :package_name, String, default: 'varnish'
 property :package_version, [String, nil]
 property :service_action, [Symbol, Array], default: [:enable, :start]
-property :service_name, String, default: 'varnish'
+property :service_name, String, default: 'varnish', regex: VarnishCookbook::Helpers.service_name_pattern
 property :config_action, [Symbol, Array], default: :configure
 property :vcl_action, [Symbol, Array], default: :configure
 property :log_action, [Symbol, Array], default: :configure
@@ -59,6 +59,7 @@ action :install do
   end
 
   varnish_config 'default' do
+    service_name new_resource.service_name
     major_version new_resource.major_version
     listen_address new_resource.listen_address
     listen_port new_resource.listen_port
@@ -72,6 +73,7 @@ action :install do
   end
 
   vcl_template 'default.vcl' do
+    service_name new_resource.service_name
     source new_resource.vcl_source
     cookbook new_resource.vcl_cookbook if new_resource.vcl_cookbook
     variables Chef::Mixin::DeepMerge.deep_merge(
@@ -90,11 +92,13 @@ action :install do
   end
 
   varnish_log 'default' do
+    service_name new_resource.service_name
     major_version new_resource.major_version
     action new_resource.log_action
   end
 
   varnish_log 'default_ncsa' do
+    service_name new_resource.service_name
     log_format 'varnishncsa'
     major_version new_resource.major_version
     ncsa_format_string new_resource.ncsa_format_string if new_resource.ncsa_format_string
@@ -104,11 +108,13 @@ end
 
 action :remove do
   varnish_log 'default_ncsa' do
+    service_name new_resource.service_name
     log_format 'varnishncsa'
     action :unconfigure
   end
 
   varnish_log 'default' do
+    service_name new_resource.service_name
     action :unconfigure
   end
 
@@ -117,10 +123,14 @@ action :remove do
   end
 
   vcl_template 'default.vcl' do
+    notify_service false
+    service_name new_resource.service_name
     action :unconfigure
   end
 
   varnish_config 'default' do
+    notify_service false
+    service_name new_resource.service_name
     major_version new_resource.major_version
     action :unconfigure
   end
