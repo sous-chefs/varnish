@@ -27,6 +27,16 @@ describe 'varnish' do
     it { is_expected.to configure_varnish_log('default_ncsa') }
   end
 
+  context 'with a custom service mask' do
+    recipe do
+      varnish 'default' do
+        service_umask '027'
+      end
+    end
+
+    it { is_expected.to configure_varnish_config('default').with(service_umask: '027') }
+  end
+
   context 'with distro packages' do
     recipe do
       varnish 'default' do

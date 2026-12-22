@@ -31,6 +31,9 @@ Environment=VARNISH_ADMIN_RELOAD_BINDING=<%= @config.admin_listen_bindings.first
 Type=forking
 PIDFile=/var/run/varnish.pid
 PrivateTmp=true
+<%- if @config.service_umask %>
+UMask=<%= @config.service_umask %>
+<%- end %>
 <% admin_arguments = if @config.admin_listen_bindings.empty?
                        '-T ${VARNISH_ADMIN_LISTEN_ADDRESS}:${VARNISH_ADMIN_LISTEN_PORT}'
                      else

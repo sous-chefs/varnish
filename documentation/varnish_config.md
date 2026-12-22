@@ -18,6 +18,8 @@ Configures the Varnish service through the systemd unit and `/etc/varnish/varnis
 | `conf_source`              | String                  | `default_systemd.erb`               |
 | `max_open_files`           | Integer                 | `131_072`                           |
 | `max_locked_memory`        | Integer                 | `82_000`                            |
+| `service_umask`            | String                  | systemd default                     |
+| `parameters`               | Hash                    | thread pool defaults below          |
 | `major_version`            | Minor supported release | installed major version             |
 | `instance_name`            | String                  | Node hostname                       |
 | `listen_address`           | String                  | `nil`                               |
@@ -35,7 +37,12 @@ Configures the Varnish service through the systemd unit and `/etc/varnish/varnis
 | `path_to_secret`           | String                  | `'/etc/varnish/secret'`             |
 | `reload_cmd`               | String                  | version/platform default            |
 
-You can also send a hash to `parameters` which will add additional parameters to the varnish daemon via the `-p` option. The default hash is:
+Set `service_umask` to three octal digits with an optional leading zero to
+set `UMask=` in the systemd unit. Omit it to inherit the systemd default.
+Chef's `umask` property applies only while Chef converges the resource.
+
+Each entry in `parameters` adds a `-p key=value` option to the daemon.
+Passing a hash replaces the following defaults.
 
 ```ruby
 {
@@ -65,5 +72,17 @@ varnish_config 'default' do
   listen_port 80
   storage 'malloc'
   malloc_percent 33
+end
+```
+
+Call `parameters({...})` without a space before the opening parenthesis.
+Using `parameters = {...}` assigns a local Ruby variable and leaves the
+resource defaults in effect. Changes to `/etc/varnish/varnish.params`
+schedule a Varnish restart at the end of the Chef run.
+
+```ruby
+varnish_config 'default' do
+  service_umask '0027'
+  parameters({ 'thread_pool_min' => '100', 'thread_pool_max' => '5000' })
 end
 ```

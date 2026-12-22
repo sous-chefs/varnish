@@ -52,6 +52,7 @@ property :file_storage_path, String, default: '/var/lib/varnish/%s_storage.bin'
 property :file_storage_size, String, default: '1GB'
 property :malloc_percent, [Integer, nil], default: 33
 property :malloc_size, [String, nil]
+property :service_umask, String, regex: /\A0?[0-7]{3}\z/
 property :parameters, Hash, default:
     {
       'thread_pools' => '4',
@@ -75,6 +76,15 @@ action :configure do
   malloc_default = percent_of_total_mem(node['memory']['total'], new_resource.malloc_percent)
   reload_command = new_resource.reload_cmd || default_reload_cmd(new_resource.major_version)
 
+  service 'varnish' do
+    supports restart: true, reload: true if new_resource.major_version < 5
+
+    # https://github.com/varnishcache/varnish-cache/issues/2316
+    supports restart: false, reload: true if new_resource.major_version >= 5
+
+    action :nothing
+  end
+
   template '/etc/varnish/varnish.params' do
     action :create
     variables(
@@ -84,15 +94,7 @@ action :configure do
       reload_cmd: reload_command
     )
     cookbook 'varnish'
-  end
-
-  service 'varnish' do
-    supports restart: true, reload: true if new_resource.major_version < 5
-
-    # https://github.com/varnishcache/varnish-cache/issues/2316
-    supports restart: false, reload: true if new_resource.major_version >= 5
-
-    action :nothing
+    notifies :restart, 'service[varnish]', :delayed
   end
 
   # The reload-vcl script doesn't support the -j option in 4.1 and breaks reload on ubuntu.
