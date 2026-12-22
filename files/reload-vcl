@@ -110,6 +110,9 @@ do
     esac
 done
 
+# Prefer the primary management listener from the systemd unit.
+mgmt_interface=${VARNISH_ADMIN_RELOAD_BINDING:-${mgmt_interface:-}}
+
 # Get warmup time from defaults or use 0 warmup
 warmup_time=${WARMUP_TIME:-0}
 

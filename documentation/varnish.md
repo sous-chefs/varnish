@@ -33,7 +33,7 @@ Installs, configures, and manages the primary Varnish Cache stack.
 | `backend_port` | String | `'8080'` | Backend port used by the default VCL variables. |
 | `vcl_variables` | Hash | backend host/port hash | Variables passed to `vcl_template`. |
 | `listen_address` | String | `'0.0.0.0'` | Varnish listen address. |
-| `admin_listen_bindings` | Array | `[]` | Optional management listeners passed to varnish_config. |
+| `admin_listen_bindings` | Array | `[]` | Optional management listeners. Multiple listeners require Varnish 7.1 or later. |
 | `listen_port` | Integer | `6081` | Varnish listen port. |
 | `storage` | String | `'file'` | Storage backend, `file` or `malloc`. |
 | `malloc_percent` | Integer, nil | `33` | Percentage of memory for malloc storage when `malloc_size` is unset. |

@@ -25,6 +25,9 @@ LimitCORE=infinity
 
 EnvironmentFile=/etc/varnish/varnish.params
 
+<% unless @config.admin_listen_bindings.empty? -%>
+Environment=VARNISH_ADMIN_RELOAD_BINDING=<%= @config.admin_listen_bindings.first %>
+<% end -%>
 Type=forking
 PIDFile=/var/run/varnish.pid
 PrivateTmp=true

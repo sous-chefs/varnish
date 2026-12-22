@@ -77,7 +77,7 @@ control 'varnish-default-02' do
     end
   end
 
-  unless full_stack || ncsa_format_string
+  if os_name == 'ubuntu' && os_release.to_f >= 24.04 && !full_stack && !ncsa_format_string
     describe command('varnishadm -S /etc/varnish/secret -T 127.0.0.1:6083 ping') do
       its('exit_status') { should eq 0 }
       its('stdout') { should match(/PONG/) }

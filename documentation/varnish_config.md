@@ -49,6 +49,8 @@ You can also send a hash to `parameters` which will add additional parameters to
 ## Examples
 
 A non-empty list replaces the single admin address and port in the systemd unit.
+Multiple listeners require Varnish 7.1 or later.
+The bundled reload script uses the first listener.
 Use trusted interfaces only. Keep IPv6 addresses in brackets.
 
 ```ruby
