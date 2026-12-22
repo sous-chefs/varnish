@@ -13,6 +13,14 @@ module VarnishCookbook
       [3.0, 4.0, 4.1, 5, 5.0, 5.1, 5.2, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 7.0, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7]
     end
 
+    def service_name_pattern
+      /\A[[:alnum:]_][[:alnum:]_.@:-]*\z/
+    end
+
+    def service_unit_name(name)
+      name.end_with?('.service') ? name : "#{name}.service"
+    end
+
     def installed_major_version
       cmd_str = 'varnishd -V 2>&1'
       cmd = shell_out!(cmd_str)
@@ -48,7 +56,9 @@ module VarnishCookbook
     end
 
     def default_reload_cmd(major_version)
-      if major_version >= 6.1
+      if major_version >= 7.0 && platform_family?('debian') && ::File.executable?('/usr/share/varnish/varnishreload')
+        '/usr/share/varnish/varnishreload'
+      elsif major_version >= 6.1
         '/usr/sbin/varnishreload'
       elsif major_version < 4
         '/usr/bin/varnish_reload_vcl'

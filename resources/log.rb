@@ -3,6 +3,7 @@
 provides :varnish_log
 unified_mode true
 
+property :service_name, String, default: 'varnish', regex: VarnishCookbook::Helpers.service_name_pattern
 property :file_name, String, default: lazy { "/var/log/varnish/#{log_format}.log" }
 property :pid, String, default: lazy { "/var/run/#{log_format}.pid" }
 property :log_format, String, default: 'varnishlog', equal_to: %w(varnishlog varnishncsa)

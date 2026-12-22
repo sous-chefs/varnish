@@ -73,4 +73,33 @@ describe 'varnish' do
     it { is_expected.to remove_package('varnish') }
     it { is_expected.to unconfigure_varnish_repo('configure') }
   end
+
+  context 'with a custom service name' do
+    recipe do
+      varnish 'default' do
+        service_name 'edge'
+        ncsa_action :configure
+      end
+    end
+
+    it { is_expected.to configure_varnish_config('default').with(service_name: 'edge') }
+    it { is_expected.to configure_vcl_template('default.vcl').with(service_name: 'edge') }
+    it { is_expected.to configure_varnish_log('default').with(service_name: 'edge') }
+    it { is_expected.to configure_varnish_log('default_ncsa').with(service_name: 'edge') }
+    it { is_expected.to start_service('edge') }
+  end
+
+  context 'when removing a custom service' do
+    recipe do
+      varnish 'default' do
+        service_name 'edge'
+        action :remove
+      end
+    end
+
+    it { is_expected.to stop_service('edge') }
+    it { is_expected.to disable_service('edge') }
+    it { is_expected.to unconfigure_varnish_config('default').with(service_name: 'edge', notify_service: false) }
+    it { is_expected.to unconfigure_vcl_template('default.vcl').with(service_name: 'edge', notify_service: false) }
+  end
 end

@@ -3,6 +3,8 @@
 provides :vcl_file
 unified_mode true
 
+property :service_name, String, default: 'varnish', regex: VarnishCookbook::Helpers.service_name_pattern
+property :notify_service, [true, false], default: true
 property :vcl_name, String, name_property: true
 property :source, String, default: lazy { ::File.basename(vcl_name) }
 property :cookbook, String
@@ -15,7 +17,7 @@ property :vcl_path, String, default: lazy { ::File.join(varnish_dir, vcl_name) }
 default_action :configure
 
 action :configure do
-  service 'varnish' do
+  service new_resource.service_name do
     supports restart: true, reload: true
     action :nothing
   end
@@ -26,18 +28,18 @@ action :configure do
     owner new_resource.owner
     group new_resource.group
     mode new_resource.mode
-    notifies :reload, 'service[varnish]', :delayed
+    notifies :reload, "service[#{new_resource.service_name}]", :delayed if new_resource.notify_service
   end
 end
 
 action :unconfigure do
-  service 'varnish' do
+  service new_resource.service_name do
     supports restart: true, reload: true
     action :nothing
   end
 
   file new_resource.vcl_path do
     action :delete
-    notifies :reload, 'service[varnish]', :delayed
+    notifies :reload, "service[#{new_resource.service_name}]", :delayed if new_resource.notify_service
   end
 end

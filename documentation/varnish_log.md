@@ -15,6 +15,7 @@ Configures varnishlog or varnishncsa service. You can define both logfiles by ca
 
 | Name | Type | Default |
 | --- | --- | --- |
+| `service_name` | String | `'varnish'` (Varnish unit that the logger starts after) |
 | `file_name`          | String                            | `'/var/log/varnish/varnishlog.log'`                                                                          |
 | `pid`                | String                            | `'/var/run/varnishlog.pid'`                                                                                  |
 | `log_format`         | `'varnishlog'` or `'varnishncsa'` | `'varnishlog'`                                                                                               |

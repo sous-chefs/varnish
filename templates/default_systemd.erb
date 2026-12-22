@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 # If you want to make changes to this file, please copy it to
-# /etc/systemd/system/varnish.service and make your changes there.
-# This will override the file kept at /lib/systemd/system/varnish.service
+# /etc/systemd/system/<%= VarnishCookbook::Helpers.service_unit_name(@config.service_name) %> and make your changes there.
+# This will override the file kept at /lib/systemd/system/<%= VarnishCookbook::Helpers.service_unit_name(@config.service_name) %>
 #
 # Enviroment variables may be found in /etc/varnish/varnish.params
 #

@@ -67,4 +67,14 @@ describe 'varnish_log' do
     it { is_expected.to delete_file('/etc/systemd/system/varnishlog.service') }
     it { is_expected.to delete_file('/etc/logrotate.d/varnishlog') }
   end
+
+  context 'with a named Varnish unit' do
+    recipe do
+      varnish_log 'default' do
+        service_name 'edge'
+      end
+    end
+
+    it { is_expected.to render_file('/etc/systemd/system/varnishlog.service').with_content(/^After=edge.service$/) }
+  end
 end
