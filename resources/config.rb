@@ -24,6 +24,16 @@ property :listen_port, Integer, default: 6081
 property :secondary_listen_address, [String, nil]
 property :secondary_listen_port, [Integer, nil]
 property :path_to_vcl, String, default: '/etc/varnish/default.vcl'
+property :admin_listen_bindings, Array, default: [], callbacks: {
+  'must contain host:port or [IPv6]:port bindings' => lambda do |bindings|
+    bindings.all? do |binding|
+      next false unless binding.is_a?(String)
+
+      match = /\A(?:[a-zA-Z0-9_.-]+|\[[a-fA-F0-9.]*:[a-fA-F0-9:.]+\]):([0-9]{1,5})\z/.match(binding)
+      match && match[1].to_i.between?(1, 65_535)
+    end
+  end,
+}
 property :admin_listen_address, String, default: '127.0.0.1'
 property :admin_listen_port, Integer, default: 6082
 property :user, String,
