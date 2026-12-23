@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [6.1.0](https://github.com/sous-chefs/varnish/compare/v6.0.1...v6.1.0) (2026-12-22)
+
+
+### Features
+
+* configure the Varnish service mask and apply daemon parameter changes ([#286](https://github.com/sous-chefs/varnish/issues/286)) ([edb14ec](https://github.com/sous-chefs/varnish/commit/edb14ec03cdc6b722dd05f7dc5d0125079a58876))
+* support multiple Varnish management listeners ([#284](https://github.com/sous-chefs/varnish/issues/284)) ([1b7cb00](https://github.com/sous-chefs/varnish/commit/1b7cb009541ea596128b050478886071c96114da))
+
+
+### Bug Fixes
+
+* support Varnish 7.1–7.7 logging and honor custom service names ([#287](https://github.com/sous-chefs/varnish/issues/287)) ([0912848](https://github.com/sous-chefs/varnish/commit/091284861638d7f628b71eb3e528af56af3e0022))
+
 ## [6.0.1](https://github.com/sous-chefs/varnish/compare/v6.0.0...v6.0.1) (2026-12-21)
 
 
